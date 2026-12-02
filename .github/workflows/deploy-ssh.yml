@@ -134,7 +134,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p deploy
-          cp -a apps config templates static deploy/
+          cp -a apps config static deploy/
+          if [[ -d templates ]]; then
+            cp -a templates deploy/
+          fi
           cp manage.py app.py passenger_wsgi.py requirements.txt deploy/
           # Les secrets, médias, bases locales et fichiers cPanel restent sur le serveur.
           find deploy -type d -name __pycache__ -prune -exec rm -rf {} +
