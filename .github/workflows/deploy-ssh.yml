@@ -153,7 +153,7 @@ jobs:
           : "${SSH_PRIVATE_KEY:?Secret SSH_PRIVATE_KEY manquant}"
           umask 077
           mkdir -p "$RUNNER_TEMP/deploy-ssh"
-          printf '%s\n' "$SSH_PRIVATE_KEY" > "$RUNNER_TEMP/deploy-ssh/key"
+          printf '%s\n' "$SSH_PRIVATE_KEY" | sed 's/\r$//' > "$RUNNER_TEMP/deploy-ssh/key"
           cat > "$RUNNER_TEMP/deploy-ssh/config" <<EOF
           Host deploy-target
             HostName $SSH_HOST
@@ -176,10 +176,32 @@ jobs:
           eval "$(ssh-agent -a "$RUNNER_TEMP/deploy-ssh/agent.sock" -s)"
           printf 'SSH_AUTH_SOCK=%s\nSSH_AGENT_PID=%s\n' "$SSH_AUTH_SOCK" "$SSH_AGENT_PID" >> "$GITHUB_ENV"
           export SSH_ASKPASS="$RUNNER_TEMP/deploy-ssh/askpass" SSH_ASKPASS_REQUIRE=force DISPLAY=:0
-          ssh-add "$RUNNER_TEMP/deploy-ssh/key" < /dev/null
+          if ! ssh-add "$RUNNER_TEMP/deploy-ssh/key" < /dev/null; then
+            echo "::error::Impossible de charger SSH_PRIVATE_KEY. Fournir la clé PRIVÉE complète avec ses lignes BEGIN/END et ses vrais retours à la ligne. Si elle est chiffrée, renseigner SSH_PASSPHRASE."
+            exit 1
+          fi
           rm -f "$RUNNER_TEMP/deploy-ssh/askpass"
+          echo "Clé privée chargée ; vérification de la connexion SSH."
+          if ! ssh -F "$RUNNER_TEMP/deploy-ssh/config" deploy-target true; then
+            echo "::error::Connexion SSH impossible. Vérifier SSH_HOST, SSH_USER, SSH_PORT et l'autorisation de la clé publique dans cPanel."
+            exit 1
+          fi
           ssh -F "$RUNNER_TEMP/deploy-ssh/config" deploy-target \
-            "test -d '$SSH_SERVER_DIR' && test -w '$SSH_SERVER_DIR' && test -x '$SSH_PYTHON' && command -v rsync >/dev/null"
+            "bash -s -- '$SSH_SERVER_DIR' '$SSH_PYTHON'" <<'REMOTE'
+          set -euo pipefail
+          if [[ ! -d "$1" || ! -w "$1" ]]; then
+            echo '::error::SSH_SERVER_DIR doit être un dossier existant et accessible en écriture.'
+            exit 1
+          fi
+          if [[ ! -x "$2" ]]; then
+            echo '::error::SSH_PYTHON doit désigner le Python exécutable du virtualenv cPanel.'
+            exit 1
+          fi
+          if ! command -v rsync >/dev/null; then
+            echo '::error::rsync est absent du serveur ; demander son installation à l’hébergeur.'
+            exit 1
+          fi
+          REMOTE
 
       - name: Transférer les fichiers par SSH
         shell: bash
