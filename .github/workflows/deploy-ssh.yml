@@ -96,7 +96,7 @@ jobs:
     env:
       SSH_HOST: ${{ secrets.SSH_HOST }}
       SSH_USER: ${{ secrets.SSH_USER }}
-      SSH_PORT: ${{ vars.SSH_PORT || '5022' }}
+      SSH_PORT: ${{ vars.SSH_PORT || '22' }}
       SSH_SERVER_DIR: ${{ secrets.SSH_SERVER_DIR }}
       SSH_PYTHON: ${{ secrets.SSH_PYTHON }}
       SITE_URL: ${{ vars.SITE_URL }}

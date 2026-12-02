@@ -37,7 +37,7 @@ Ajouter aussi ces variables :
 
 | Variable | Valeur |
 |---|---|
-| `SSH_PORT` | Port SSH fourni par l'hébergeur ; défaut : `5022` |
+| `SSH_PORT` | Port SSH fourni par l'hébergeur ; défaut : `22` |
 | `SITE_URL` | URL publique HTTPS, par exemple `https://cleango.severinzran.ci` |
 
 La clé du serveur est acceptée automatiquement à la première connexion avec
