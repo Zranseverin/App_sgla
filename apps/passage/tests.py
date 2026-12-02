@@ -1,4 +1,5 @@
 from decimal import Decimal
+from datetime import timedelta
 
 from django.test import TestCase
 from django.urls import reverse
@@ -20,7 +21,7 @@ from .models import Passage
 class PassageTests(TestCase):
     def setUp(self):
         plan = Plan.objects.create(code="passage-test", nom="Test", prix_mensuel="0", devise="XOF", duree_essai_jours=14, actif=True)
-        self.entreprise = Entreprise.objects.create(raison_sociale="Station Test", devise="XOF", langue="fr", fuseau_horaire="Africa/Abidjan", statut_abonnement="essai", email_contact="station@example.com", plan=plan)
+        self.entreprise = Entreprise.objects.create(raison_sociale="Station Test", devise="XOF", langue="fr", fuseau_horaire="Africa/Abidjan", statut_abonnement="essai", date_debut_essai=timezone.localdate(), date_fin_essai=timezone.localdate() + timedelta(days=14), email_contact="station@example.com", plan=plan)
         role = Role.objects.create(entreprise=self.entreprise, code="laveur", libelle="Laveur")
         self.user = User(nom="Admin Station", email="admin@station.test", statut="actif", entreprise=self.entreprise, role=role)
         self.user.set_password("TestPassword123!")

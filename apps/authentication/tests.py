@@ -237,6 +237,8 @@ class DashboardTests(TestCase):
             langue="fr",
             fuseau_horaire="Africa/Abidjan",
             statut_abonnement="essai",
+            date_debut_essai=timezone.localdate(),
+            date_fin_essai=timezone.localdate() + timedelta(days=14),
             email_contact="dashboard@example.com",
             plan=plan,
         )
@@ -275,9 +277,9 @@ class DashboardTests(TestCase):
         self.assertTemplateUsed(response, "dashboard/index.html")
         self.assertTemplateUsed(response, "dashboard/partials/header.html")
         self.assertTemplateUsed(response, "dashboard/partials/sidebar.html")
-        self.assertContains(response, "LOGITRUCK")
-        self.assertContains(response, "KOUASSI JEAN")
-        self.assertContains(response, "Recherche & Reporting")
+        self.assertContains(response, self.user.entreprise.raison_sociale)
+        self.assertContains(response, self.user.nom)
+        self.assertContains(response, reverse("dashboard:reporting"))
 
     def test_profile_page_requires_session_and_shows_edit_button(self):
         response = self.client.get(reverse("authentication:profile"))

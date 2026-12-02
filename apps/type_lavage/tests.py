@@ -1,5 +1,8 @@
+from datetime import timedelta
+
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.authentication.models import User
 from apps.entreprises.models import Entreprise
@@ -25,6 +28,8 @@ class TypeLavageTests(TestCase):
             langue="fr",
             fuseau_horaire="Africa/Abidjan",
             statut_abonnement="essai",
+            date_debut_essai=timezone.localdate(),
+            date_fin_essai=timezone.localdate() + timedelta(days=14),
             email_contact="lavage@example.com",
             plan=plan,
         )
@@ -48,11 +53,16 @@ class TypeLavageTests(TestCase):
 
     def test_create_list_update_and_soft_delete(self):
         response = self.client.post(reverse("type_lavage:create"), {
-            "libelle": "Lavage complet",
-            "description": "Lavage intérieur et extérieur",
-            "prix_unitaire": "10000",
-            "duree_estimee_min": "45",
-            "actif": "on",
+            "type_vehicule": "tous",
+            "services-TOTAL_FORMS": "1",
+            "services-INITIAL_FORMS": "0",
+            "services-MIN_NUM_FORMS": "1",
+            "services-MAX_NUM_FORMS": "1000",
+            "services-0-libelle": "Lavage complet",
+            "services-0-description": "Lavage intérieur et extérieur",
+            "services-0-prix_unitaire": "10000",
+            "services-0-duree_estimee_min": "45",
+            "services-0-actif": "on",
         })
         self.assertRedirects(response, reverse("type_lavage:index"))
         item = TypeLavage.objects.get()

@@ -30,7 +30,6 @@ Ajouter ces secrets dans chaque environnement :
 | `SSH_USER` | Utilisateur SSH cPanel |
 | `SSH_PRIVATE_KEY` | Clé privée complète, dont la clé publique est autorisée dans cPanel |
 | `SSH_PASSPHRASE` | Phrase secrète de la clé, facultative |
-| `SSH_KNOWN_HOSTS` | Ligne(s) known_hosts du serveur, vérifiée(s) avec l'hébergeur |
 | `SSH_SERVER_DIR` | Chemin absolu terminé par `/`, par exemple `/home/severinz/cleango.severinzran.ci/` |
 | `SSH_PYTHON` | Python du virtualenv cPanel, par exemple `/home/severinz/virtualenv/cleango.severinzran.ci/3.12/bin/python` |
 
@@ -41,14 +40,11 @@ Ajouter aussi ces variables :
 | `SSH_PORT` | Port SSH fourni par l'hébergeur ; défaut : `5022` |
 | `SITE_URL` | URL publique HTTPS, par exemple `https://cleango.severinzran.ci` |
 
-Pour préparer `SSH_KNOWN_HOSTS`, récupérer la clé depuis un terminal :
-
-```bash
-ssh-keyscan -p 5022 serveur.example.com
-```
-
-Comparer son empreinte avec celle communiquée par l'hébergeur avant de
-l'enregistrer. Pour un port autre que 22, conserver le format `[hôte]:port`.
+La clé du serveur est acceptée automatiquement à la première connexion avec
+`StrictHostKeyChecking accept-new`, puis conservée pendant le job. Chaque
+exécution utilise un nouveau fichier temporaire : l'identité du serveur n'est
+pas vérifiée à l'avance ni mémorisée entre les exécutions. Aucun secret de clé
+serveur n'est nécessaire.
 
 ## Préparer le serveur
 

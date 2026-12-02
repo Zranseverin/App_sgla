@@ -1,5 +1,8 @@
+from datetime import timedelta
+
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.authentication.models import User
 from apps.entreprises.models import Entreprise
@@ -25,6 +28,8 @@ class ClientTests(TestCase):
             langue="fr",
             fuseau_horaire="Africa/Abidjan",
             statut_abonnement="essai",
+            date_debut_essai=timezone.localdate(),
+            date_fin_essai=timezone.localdate() + timedelta(days=14),
             email_contact="clients@example.com",
             plan=plan,
         )

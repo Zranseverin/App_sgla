@@ -144,16 +144,13 @@ jobs:
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           SSH_PASSPHRASE: ${{ secrets.SSH_PASSPHRASE }}
-          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
         shell: bash
         run: |
           set -euo pipefail
           : "${SSH_PRIVATE_KEY:?Secret SSH_PRIVATE_KEY manquant}"
-          : "${SSH_KNOWN_HOSTS:?Secret SSH_KNOWN_HOSTS manquant}"
           umask 077
           mkdir -p "$RUNNER_TEMP/deploy-ssh"
           printf '%s\n' "$SSH_PRIVATE_KEY" > "$RUNNER_TEMP/deploy-ssh/key"
-          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$RUNNER_TEMP/deploy-ssh/known_hosts"
           cat > "$RUNNER_TEMP/deploy-ssh/config" <<EOF
           Host deploy-target
             HostName $SSH_HOST
@@ -161,7 +158,7 @@ jobs:
             Port $SSH_PORT
             IdentityFile $RUNNER_TEMP/deploy-ssh/key
             UserKnownHostsFile $RUNNER_TEMP/deploy-ssh/known_hosts
-            StrictHostKeyChecking yes
+            StrictHostKeyChecking accept-new
             IdentitiesOnly yes
             BatchMode yes
             ConnectTimeout 30
