@@ -10,7 +10,7 @@ class Migration(migrations.Migration):
         ('caisse', '0001_initial'),
         ('passage', '0005_recalculate_commission_twenty_percent'),
     ]
-
+//
     operations = [
         migrations.AddField(
             model_name='mouvementcaisse',
